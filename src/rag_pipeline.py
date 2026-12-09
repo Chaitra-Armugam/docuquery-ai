@@ -1,0 +1,100 @@
+"""Core RAG logic for DocuQuery AI: load PDFs, chunk, embed, store, retrieve, answer."""
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from groq import Groq
+from langchain_chroma import Chroma
+from langchain_community.document_loaders import PyPDFLoader
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+load_dotenv()
+
+# --- Settings (kept in one place so they are easy to change and to test) ---
+ROOT = Path(__file__).resolve().parent.parent
+DOCS_DIR = ROOT / "data" / "docs"
+DB_DIR = str(ROOT / "chroma_db")
+COLLECTION = "policies"
+EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+LLM_MODEL = "openai/gpt-oss-20b"
+CHUNK_SIZE = 500
+CHUNK_OVERLAP = 50
+TOP_K = 3
+
+
+def get_embedder():
+    """Embedding model: turns text into 384 numbers that capture meaning."""
+    return HuggingFaceEmbeddings(model_name=EMBED_MODEL)
+
+
+def load_pages(docs_dir=DOCS_DIR):
+    """Read every PDF page by page; each page keeps its source and page number."""
+    pages = []
+    for pdf in sorted(Path(docs_dir).glob("*.pdf")):
+        pages.extend(PyPDFLoader(str(pdf)).load())
+    return pages
+
+
+def split_pages(pages, chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP):
+    """Split pages into overlapping chunks so retrieval is precise."""
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=chunk_size, chunk_overlap=chunk_overlap
+    )
+    return splitter.split_documents(pages)
+
+
+def build_index(chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP, collection=COLLECTION):
+    """Embed all chunks and save them in Chroma. Clears the old collection first."""
+    embedder = get_embedder()
+    Chroma(
+        collection_name=collection, persist_directory=DB_DIR, embedding_function=embedder
+    ).delete_collection()
+    chunks = split_pages(load_pages(), chunk_size, chunk_overlap)
+    return Chroma.from_documents(
+        documents=chunks,
+        embedding=embedder,
+        collection_name=collection,
+        persist_directory=DB_DIR,
+    )
+
+
+def load_index(collection=COLLECTION):
+    """Open the index that was saved earlier (fast, no re-embedding)."""
+    return Chroma(
+        collection_name=collection,
+        persist_directory=DB_DIR,
+        embedding_function=get_embedder(),
+    )
+
+
+def ask(question, vectordb, k=TOP_K):
+    """Retrieve the top-k chunks, ask the LLM to answer only from them.
+
+    Returns (answer, sources). Sources are built from metadata, not by the LLM.
+    """
+    results = vectordb.similarity_search(question, k=k)
+    context = "\n\n".join(
+        f"[Source: {os.path.basename(d.metadata['source'])}, page {d.metadata['page_label']}]\n{d.page_content}"
+        for d in results
+    )
+    system_prompt = (
+        "You answer questions using ONLY the context provided. "
+        "If the answer is not in the context, say exactly: "
+        "'I could not find this in the documents.' "
+        "Do not write source citations yourself; they are added separately."
+    )
+    client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+    response = client.chat.completions.create(
+        model=LLM_MODEL,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": f"Context:\n{context}\n\nQuestion: {question}"},
+        ],
+        temperature=0,
+    )
+    answer = response.choices[0].message.content
+    sources = sorted(
+        {(os.path.basename(d.metadata["source"]), d.metadata["page_label"]) for d in results}
+    )
+    return answer, sources
