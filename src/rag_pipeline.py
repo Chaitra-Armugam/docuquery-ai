@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 
+import boto3
 from dotenv import load_dotenv
 from groq import Groq
 from langchain_chroma import Chroma
@@ -13,7 +14,8 @@ load_dotenv()
 
 # --- Settings (kept in one place so they are easy to change and to test) ---
 ROOT = Path(__file__).resolve().parent.parent
-DOCS_DIR = ROOT / "data" / "docs"
+DOCS_DIR = ROOT / "data" / "docs"          # local copy of the PDFs
+S3_DOCS_DIR = ROOT / "data" / "s3_docs"    # cache for PDFs downloaded from S3
 DB_DIR = str(ROOT / "chroma_db")
 COLLECTION = "policies"
 EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
@@ -26,6 +28,25 @@ TOP_K = 3
 def get_embedder():
     """Embedding model: turns text into 384 numbers that capture meaning."""
     return HuggingFaceEmbeddings(model_name=EMBED_MODEL)
+
+
+def download_docs_from_s3(bucket=None, dest=S3_DOCS_DIR):
+    """Download every PDF in the S3 bucket into a local cache folder.
+
+    Credentials and the bucket name come from environment variables (.env).
+    Returns the list of file names downloaded.
+    """
+    bucket = bucket or os.getenv("S3_BUCKET")
+    s3 = boto3.client("s3")
+    Path(dest).mkdir(parents=True, exist_ok=True)
+    names = []
+    for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket):
+        for obj in page.get("Contents", []):
+            if obj["Key"].lower().endswith(".pdf"):
+                target = Path(dest) / Path(obj["Key"]).name
+                s3.download_file(bucket, obj["Key"], str(target))
+                names.append(obj["Key"])
+    return names
 
 
 def load_pages(docs_dir=DOCS_DIR):
@@ -44,13 +65,23 @@ def split_pages(pages, chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP):
     return splitter.split_documents(pages)
 
 
-def build_index(chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP, collection=COLLECTION):
-    """Embed all chunks and save them in Chroma. Clears the old collection first."""
+def build_index(chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP,
+                collection=COLLECTION, from_s3=False):
+    """Embed all chunks and save them in Chroma. Clears the old collection first.
+
+    from_s3=True downloads the PDFs from the S3 bucket first and indexes those.
+    """
     embedder = get_embedder()
     Chroma(
         collection_name=collection, persist_directory=DB_DIR, embedding_function=embedder
     ).delete_collection()
-    chunks = split_pages(load_pages(), chunk_size, chunk_overlap)
+
+    docs_dir = DOCS_DIR
+    if from_s3:
+        download_docs_from_s3()
+        docs_dir = S3_DOCS_DIR
+
+    chunks = split_pages(load_pages(docs_dir), chunk_size, chunk_overlap)
     return Chroma.from_documents(
         documents=chunks,
         embedding=embedder,

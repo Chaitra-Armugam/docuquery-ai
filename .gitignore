@@ -225,3 +225,4 @@ __marimo__/
 .env
 chroma_db/
 *.pem
+data/s3_docs/
