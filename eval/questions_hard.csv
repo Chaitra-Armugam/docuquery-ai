@@ -1,0 +1,11 @@
+id,question,type,expected_keywords,expected_source
+16,If I buy a phone and change my mind how long do I have to send it back?,paraphrased,14,returns_policy.pdf
+17,How soon will my money be back after I send something back?,paraphrased,5 to 7|5-7,returns_policy.pdf
+18,Do I pay anything for delivery if my basket is Rs 1200?,paraphrased,free|don't pay|do not pay|no shipping fee|no charge,shipping_policy.pdf
+19,What happens if nobody is home when the courier comes?,paraphrased,3|three,shipping_policy.pdf
+20,How many days off can an employee take from annual and sick leave combined?,multi_fact,28,leave_policy.pdf
+21,Can a new hire access customer data on their first day?,paraphrased,security,onboarding_guide.pdf
+22,How long after delivery can I report a broken item?,paraphrased,48,returns_policy.pdf
+23,When do employees get paid?,paraphrased,last working day,onboarding_guide.pdf
+24,How many days of paid leave does an employee get for getting married?,unanswerable,could not find,none
+25,What is the dress code policy for employees?,unanswerable,could not find,none

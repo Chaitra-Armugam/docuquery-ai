@@ -1,0 +1,26 @@
+id,type,question,correct,source_hit,answer
+1,factual,Within how many days can I return a product?,True,True,Within 30 days of the purchase date.
+2,factual,How many days do I have to return electronics?,True,True,You have 14 days to return electronics.
+3,factual,How long does a refund take to appear?,True,True,It takes 5 to 7 business days for a refund to appear on the original payment method.
+4,factual,What fee applies to opened items that are returned?,True,True,A 10% restocking fee applies to opened items that are returned.
+5,factual,What order value qualifies for free shipping?,True,True,Orders above Rs 999 qualify for free standard shipping.
+6,factual,How long does standard delivery take?,True,True,Standard delivery takes 3 to 5 business days from the date of dispatch.
+7,factual,How much does express delivery cost?,True,True,Express delivery costs Rs 149.
+8,factual,How many days of paid annual leave do employees get?,True,True,Employees receive 18 days of paid annual leave per calendar year.
+9,factual,How many days of annual leave can be carried forward?,True,True,Up to 6 days.
+10,factual,How long is the probation period?,True,True,The probation period is 90 days.
+11,harder,How many days of paid sick leave do employees get?,True,True,Employees receive 10 days of paid sick leave per year.
+12,harder,Within how many hours must I report a damaged item?,True,True,48 hours.
+13,unanswerable,What is the salary of the CEO?,True,False,I could not find this in the documents.
+14,unanswerable,Does Northwind Retail offer a student discount?,True,False,I could not find this in the documents.
+15,unanswerable,What is the work from home policy?,True,False,I could not find this in the documents.
+16,paraphrased,If I buy a phone and change my mind how long do I have to send it back?,True,True,You have 14 days from the date of purchase to return a phone.
+17,paraphrased,How soon will my money be back after I send something back?,True,True,Approved refunds are sent to the original payment method and take 5 to 7 business days to appear after the returned item is inspected at our warehouse.
+18,paraphrased,Do I pay anything for delivery if my basket is Rs 1200?,True,True,"No, you don’t pay anything for delivery. Orders above Rs 999 qualify for free standard shipping."
+19,paraphrased,What happens if nobody is home when the courier comes?,True,True,"If no one is home, the courier will make three delivery attempts. If all three attempts fail, the parcel is returned to the warehouse and you will receive a refund, with the shipping fee deducted."
+20,multi_fact,How many days off can an employee take from annual and sick leave combined?,True,True,An employee can take a total of 28 days off per year from the combination of paid annual leave (18 days) and paid sick leave (10 days).
+21,paraphrased,Can a new hire access customer data on their first day?,True,True,"No, a new hire cannot access customer data on their first day. Access is granted only after the information security course is completed, which must be finished within the first two weeks."
+22,paraphrased,How long after delivery can I report a broken item?,True,True,Within 48 hours of delivery.
+23,paraphrased,When do employees get paid?,True,True,Employees are paid on the last working day of each month by bank transfer.
+24,unanswerable,How many days of paid leave does an employee get for getting married?,True,False,I could not find this in the documents.
+25,unanswerable,What is the dress code policy for employees?,True,False,I could not find this in the documents.

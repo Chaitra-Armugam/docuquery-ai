@@ -1,0 +1,16 @@
+id,question,type,expected_keywords,expected_source
+1,Within how many days can I return a product?,factual,30,returns_policy.pdf
+2,How many days do I have to return electronics?,factual,14,returns_policy.pdf
+3,How long does a refund take to appear?,factual,5 to 7|5-7,returns_policy.pdf
+4,What fee applies to opened items that are returned?,factual,10%|10 %|10 percent,returns_policy.pdf
+5,What order value qualifies for free shipping?,factual,999,shipping_policy.pdf
+6,How long does standard delivery take?,factual,3 to 5|3-5,shipping_policy.pdf
+7,How much does express delivery cost?,factual,149,shipping_policy.pdf
+8,How many days of paid annual leave do employees get?,factual,18,leave_policy.pdf
+9,How many days of annual leave can be carried forward?,factual,6|six,leave_policy.pdf
+10,How long is the probation period?,factual,90,onboarding_guide.pdf
+11,How many days of paid sick leave do employees get?,harder,10|ten,leave_policy.pdf
+12,Within how many hours must I report a damaged item?,harder,48,returns_policy.pdf
+13,What is the salary of the CEO?,unanswerable,could not find,none
+14,Does Northwind Retail offer a student discount?,unanswerable,could not find,none
+15,What is the work from home policy?,unanswerable,could not find,none
