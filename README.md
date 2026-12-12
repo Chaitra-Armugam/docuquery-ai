@@ -4,7 +4,7 @@ A question-answering app over company policy documents. Ask a question in plain 
 
 The four documents (returns, shipping, leave and onboarding policies) are fictional sample documents created for this project.
 
-**Status:** local app working, documents stored in AWS S3. Deployment on AWS EC2 is in progress.
+**Status:** deployed on AWS EC2 (Sydney region) with documents stored in AWS S3. The server is switched off when not in use, so the live link is not always available; see the screenshots below.
 
 ## How it works
 
@@ -18,6 +18,25 @@ The four documents (returns, shipping, leave and onboarding policies) are fictio
 ## Tech stack
 
 Python, LangChain, Chroma, Hugging Face sentence-transformers, Groq API, AWS S3, boto3, IAM (least privilege), Streamlit, pandas.
+
+## Screenshots
+
+An answer with sources:
+
+![Answer with sources](docs/screenshot_answer.png)
+
+A question the documents cannot answer (refused):
+
+![Refusal](docs/screenshot_refusal.png)
+
+## Deployment on AWS
+
+- AWS S3: private bucket for the PDFs, public access blocked, encrypted.
+- AWS IAM: an application user with only list, read and write access to that one bucket.
+- AWS EC2: one t3.small server (2 GiB memory) running Ubuntu 24.04, with a 2 GiB swap file as a memory safety net.
+- The Streamlit app runs as a systemd service, so it starts on boot and restarts if it crashes.
+- A security group allows SSH and the app port only. Secrets live in a `.env` file created on the server and are never committed to Git.
+- The server uses a temporary public address that changes when it is restarted, so no fixed link is published.
 
 ## Evaluation
 
